@@ -73,9 +73,65 @@ public struct CoreButton: View {
         RoundedRectangle(cornerRadius: CoreRadius.button, style: .continuous)
     }
 
-    // A disabled button keeps a readable label on a surface fill, so it reads as off
-    // rather than vanishing.
-    private var foreground: Color {
+    private var colors: CoreButtonColors {
+        CoreButtonColors(role: role, isEnabled: isEnabled, palette: palette)
+    }
+    private var foreground: Color { colors.foreground }
+    private var background: Color { colors.background }
+    private var hasBorder: Bool { colors.hasBorder }
+    private var border: Color { colors.border }
+}
+
+/// `CoreButton`'s look as a button style, for controls that aren't a plain `Button`:
+/// `ShareLink`, `PhotosPicker`, a `Menu` label, or a button with a custom label.
+public struct CoreButtonStyle: ButtonStyle {
+    private let role: CoreButton.Role
+    private let expands: Bool
+
+    public init(_ role: CoreButton.Role = .primary, expands: Bool = false) {
+        self.role = role
+        self.expands = expands
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        Styled(configuration: configuration, role: role, expands: expands)
+    }
+
+    private struct Styled: View {
+        let configuration: ButtonStyleConfiguration
+        let role: CoreButton.Role
+        let expands: Bool
+        @Environment(\.corePalette) private var palette
+        @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        var body: some View {
+            let colors = CoreButtonColors(role: role, isEnabled: isEnabled, palette: palette)
+            let shape = RoundedRectangle(cornerRadius: CoreRadius.button, style: .continuous)
+            configuration.label
+                .coreFont(15, .semibold)
+                .foregroundStyle(colors.foreground)
+                .frame(maxWidth: expands ? .infinity : nil)
+                .frame(minHeight: CoreTap.minimum)
+                .padding(.horizontal, 16)
+                .background(colors.background, in: shape)
+                .overlay(shape.strokeBorder(colors.border, lineWidth: colors.hasBorder ? 1 : 0))
+                .contentShape(shape)
+                .scaleEffect(configuration.isPressed && !reduceMotion ? CoreMotion.pressedScale : 1)
+                .opacity(configuration.isPressed ? 0.85 : 1)
+                .animation(CoreMotion.press, value: configuration.isPressed)
+        }
+    }
+}
+
+/// The colours of a button by role. A disabled button keeps a readable label on a surface
+/// fill, so it reads as off rather than vanishing.
+struct CoreButtonColors {
+    let role: CoreButton.Role
+    let isEnabled: Bool
+    let palette: CorePalette
+
+    var foreground: Color {
         if !isEnabled { return palette.textTertiary }
         return switch role {
         case .primary: palette.onAccent
@@ -85,7 +141,7 @@ public struct CoreButton: View {
         }
     }
 
-    private var background: Color {
+    var background: Color {
         if !isEnabled { return role == .quiet ? .clear : palette.surface2 }
         return switch role {
         case .primary: palette.accent
@@ -95,11 +151,11 @@ public struct CoreButton: View {
         }
     }
 
-    private var hasBorder: Bool {
+    var hasBorder: Bool {
         role == .secondary || role == .destructive || (!isEnabled && role == .primary)
     }
 
-    private var border: Color {
+    var border: Color {
         switch role {
         case .destructive where isEnabled: palette.danger.opacity(0.35)
         default: palette.border

@@ -120,7 +120,7 @@ for a `List` or `Form`): neutral for browsing, `.active` (orange) for capture an
 | Card | `CoreCard`, `.coreSurface()`, `CoreNestedSurface` | Flat |
 | Screen background | `.coreScreen()`, `.coreListCanvas()`, `CoreBlueprint` | |
 | Theme | `.coreThemed()`, `corePalette` | |
-| Button | `CoreButton` (primary, secondary, quiet, destructive), `CoreIconButton`, `CorePressableStyle` | Disabled keeps a readable label |
+| Button | `CoreButton` (primary, secondary, quiet, destructive), `CoreButtonStyle`, `CoreIconButton`, `CorePressableStyle` | Disabled keeps a readable label |
 | Badge | `CoreBadge` | Dot plus word |
 | Inline message | `CoreInlineMessage` (error, warning, success, info; plain or banner) | Icon and words, announced to VoiceOver |
 | Notice card | `CoreAlert` | Titled, coloured edge, optional action and close |
@@ -167,6 +167,6 @@ Rules every app follows, whether or not a component exists for them yet.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.2.1 | 2026-11-29 | `.coreConfirm` presents over the whole window on iOS (a clear full-screen cover, fading in), so it covers the tab and navigation bars and works from inside a `List` section. The confirm action runs after the dialog has closed. |
+| 0.2.1 | 2026-11-29 | `CoreButtonStyle` (`CoreButton`'s look for `ShareLink`, `Menu` labels and custom buttons). `.coreConfirm` presents over the whole window on iOS (a clear full-screen cover, fading in), so it covers the tab and navigation bars and works from inside a `List` section. The confirm action runs after the dialog has closed. |
 | 0.2.0 | 2026-11-29 | Form fields (input with help text, select, segment control), list rows, key-value, collapsible section, dividers, skeletons and a loading/error/empty container, dialog and the confirmation modifier, a custom tab bar, and the data table. Moved from Train, with Dynamic Type, SF Symbols in place of Lucide, a hairline on list rows like cards, and `CorePressableStyle` in place of Train's lift. Form and confirmation patterns written down. |
 | 0.1.0 | 2026-11-29 | First package. Tokens with Train's dark look (darker canvas, see-through cards, danger `#F87171`), Dynamic Type scale and motion from Scan, flat cards, blueprint, brand, buttons, messages, empty and working states, Settings parts. |
