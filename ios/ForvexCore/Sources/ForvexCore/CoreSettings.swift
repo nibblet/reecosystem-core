@@ -10,7 +10,9 @@ public enum AccountInitials {
     public static func of(name: String?, email: String?) -> String {
         let fromName = initials(of: (name ?? "").split(whereSeparator: { $0.isWhitespace }))
         if !fromName.isEmpty { return fromName }
-        let local = (email ?? "").trimmingCharacters(in: .whitespaces).split(separator: "@").first ?? ""
+        // Keep an empty local part ("@example.com") so the domain is never read as a name.
+        let local = (email ?? "").trimmingCharacters(in: .whitespaces)
+            .split(separator: "@", omittingEmptySubsequences: false).first ?? ""
         let fromEmail = initials(of: local.split(whereSeparator: { ".-_+".contains($0) }))
         return fromEmail.isEmpty ? "?" : fromEmail
     }
