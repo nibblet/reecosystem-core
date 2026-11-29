@@ -113,7 +113,7 @@ Screens sit on the canvas with the **blueprint grid** (`.coreScreen()`, or `.cor
 for a `List` or `Form`): neutral for browsing, `.active` (orange) for capture and live work,
 `.review` (wider) for long reading. The grid draws in dark mode only.
 
-## Components (ForvexCore 0.1.0)
+## Components (ForvexCore 0.2.0)
 
 | Role | Component | Notes |
 |---|---|---|
@@ -128,9 +128,15 @@ for a `List` or `Form`): neutral for browsing, `.active` (orange) for capture an
 | Working | `CoreWorkingOverlay` | For a short blocking job |
 | Brand | `CoreMark`, `CoreWordmark`, `CoreLockup`, `CoreScreenHeader` | Lockup over a 22 pt title |
 | Settings parts | `CoreAccountHero`, `AccountInitials`, `CoreSectionHeader`, `CoreSectionFooter`, `CoreAppliesTo`, `CoreSettingsRow`, `CoreToggleRow`, `CoreRowDivider`, `CoreChoiceCard` | Layout in the Settings standard |
+| Form fields | `CoreInput` (text or password), `CoreSelect`, `CoreSegmentControl`, `CoreChoice` | Label above, help or error below |
+| List rows | `CoreListRow`, `CoreListGroup`, `CoreKeyValue`, `CoreCollapsibleSection`, `CoreDivider` | Outside a system `List`; the edge carries state, never meaning alone |
+| Loading and error | `CoreSkeleton`, `CoreSkeletonRows`, `CoreLoadingState`, `CoreLoadPhase`, `CoreErrorState` | Skeleton only after 0.5 s; errors offer a retry |
+| Dialog and confirmation | `CoreDialog`, `.coreConfirm(isPresented:_:action:)`, `CoreConfirmation` | Buttons stack at large text sizes |
+| Custom tab bar | `CoreTabBar`, `CoreTabItem`, `CoreTabSymbol` | For apps that draw their own shell; others keep `TabView` |
+| Data table | `CoreDataTable`, `CoreTableColumn`, `CoreTableRow`, `CoreTableValue` | Sortable, scrolls sideways |
 
-Still in one app, coming to Core next: field, list rows, segment control, tab bar, skeleton,
-dialog and data table (in forvex-train-ios `Design/Core/`, which keeps them until they move).
+Train's own copies of these (forvex-train-ios `Design/Core/`) move to the package in Train's
+next pin change. Its tab icons stay Lucide through `CoreTabBar`'s `icon` builder.
 
 ## Patterns
 
@@ -139,7 +145,15 @@ Rules every app follows, whether or not a component exists for them yet.
 - **Empty, loading and error.** Every list has an empty state. Loading over half a second shows
   a skeleton or a working overlay that says what is happening. Errors sit beside what they are
   about, say what happened and what to do, and offer `admin@forvex.app` when the owner can't fix it.
-- **Destructive actions ask first**, saying what goes, what stays and that it can't be undone.
+- **Destructive actions ask first** (`.coreConfirm`), saying what goes, what stays and that it
+  can't be undone. The confirm button repeats the verb ("Delete scan"), never "OK" or "Yes".
+  Cancel, close, tapping outside and Escape all leave things as they were.
+- **Forms.** One column. The label sits above each field in caps, help sits below, and an error
+  replaces the help with an icon and words saying how to fix it. Check a field when the owner
+  leaves it or submits, not on every keystroke. The return key moves to the next field and the
+  last one submits. The submit button shows its own spinner (`CoreButton(isLoading:)`) and
+  nothing typed is lost when a submit fails. Use `CoreSelect` for up to about seven options,
+  `CoreSegmentControl` for two to four short ones, and a pushed list for more.
 - **Navigation.** Pushed screens use the system navigation bar, so back and swipe-back work as in
   any app. On iPad the tab bar becomes a sidebar (`.sidebarAdaptable`).
 - **Copy.** Sentence case for rows, buttons and headers. Plain words; say what a thing does, not
@@ -153,4 +167,5 @@ Rules every app follows, whether or not a component exists for them yet.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2.0 | 2026-11-29 | Form fields (input with help text, select, segment control), list rows, key-value, collapsible section, dividers, skeletons and a loading/error/empty container, dialog and the confirmation modifier, a custom tab bar, and the data table. Moved from Train, with Dynamic Type, SF Symbols in place of Lucide, a hairline on list rows like cards, and `CorePressableStyle` in place of Train's lift. Form and confirmation patterns written down. |
 | 0.1.0 | 2026-11-29 | First package. Tokens with Train's dark look (darker canvas, see-through cards, danger `#F87171`), Dynamic Type scale and motion from Scan, flat cards, blueprint, brand, buttons, messages, empty and working states, Settings parts. |
