@@ -8,7 +8,7 @@
   "stage": "Live",
   "version": "",
   "platform": "docs",
-  "stack": "Markdown + JSON contracts; no build",
+  "stack": "Markdown + JSON contracts; ForvexCore Swift package (iOS design system)",
   "hosting": "none",
   "live_url": "",
   "custom_domain": "",
@@ -18,6 +18,6 @@
   "marketing_status": "none",
   "support_email": "",
   "owner_bot": "Code Lead",
-  "notes": "Shared contracts and shop standards. Home of the forvex.json schema. Other apps copy contracts in; nothing hosts this repo.",
-  "updated": "2026-11-24"
+  "notes": "Shared contracts and shop standards. Home of the forvex.json schema and the ForvexCore Swift package (docs/DESIGN_SYSTEM.md), which the iOS apps pin by version. Other apps copy contracts in; nothing hosts this repo.",
+  "updated": "2026-11-29"
 }
