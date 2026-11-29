@@ -119,7 +119,9 @@ public struct CoreConfirmation: Sendable {
 
 extension View {
     /// Asks before an action with a `CoreDialog`. Cancel, the close button, tapping outside and
-    /// Escape all dismiss without acting; only the confirm button runs `action`.
+    /// Escape all dismiss without acting; only the confirm button runs `action`, after the
+    /// dialog has closed. On iOS the dialog is presented over the whole window (tab bar and
+    /// navigation bar included), so this can be attached anywhere, even to a `List` section.
     public func coreConfirm(
         isPresented: Binding<Bool>,
         _ confirmation: CoreConfirmation,
@@ -133,28 +135,82 @@ private struct CoreConfirmModifier: ViewModifier {
     @Binding var isPresented: Bool
     let confirmation: CoreConfirmation
     let action: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var showsCover = false
+    @State private var confirmed = false
+    @Environment(\.corePalette) private var palette
 
     func body(content: Content) -> some View {
+        #if os(iOS)
+        content
+            .onChange(of: isPresented, initial: true) { _, presented in
+                // No slide: the dialog fades in on its own over a clear cover.
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { showsCover = presented }
+            }
+            .fullScreenCover(isPresented: $showsCover, onDismiss: finish) {
+                CoreConfirmCover(confirmation: confirmation, onCancel: cancel, onConfirm: confirm)
+                    .environment(\.corePalette, palette)
+                    .presentationBackground(.clear)
+            }
+        #else
         content
             .overlay {
                 if isPresented {
-                    CoreDialog(
-                        title: confirmation.title,
-                        message: confirmation.message,
-                        secondaryTitle: confirmation.cancelTitle,
-                        primaryTitle: confirmation.confirmTitle,
-                        primaryRole: confirmation.isDestructive ? .destructive : .primary,
-                        onSecondary: { isPresented = false },
-                        onPrimary: {
-                            isPresented = false
-                            action()
-                        },
-                        onClose: { isPresented = false }
-                    )
-                    .transition(.opacity)
+                    CoreConfirmCover(confirmation: confirmation, onCancel: cancel, onConfirm: confirm)
                 }
             }
-            .animation(CoreMotion.animation(reduceMotion: reduceMotion), value: isPresented)
+            .onChange(of: isPresented) { _, presented in
+                if !presented { finish() }
+            }
+        #endif
+    }
+
+    private func cancel() {
+        confirmed = false
+        isPresented = false
+    }
+
+    private func confirm() {
+        confirmed = true
+        isPresented = false
+    }
+
+    /// Runs once the dialog is gone, so an action that dismisses or presents a screen doesn't
+    /// collide with the dialog closing.
+    private func finish() {
+        // A swipe or the system closing the cover counts as cancel.
+        if isPresented { isPresented = false }
+        guard confirmed else { return }
+        confirmed = false
+        action()
+    }
+}
+
+/// The dialog for `coreConfirm`, fading in over whatever presents it.
+private struct CoreConfirmCover: View {
+    let confirmation: CoreConfirmation
+    let onCancel: () -> Void
+    let onConfirm: () -> Void
+
+    @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        CoreDialog(
+            title: confirmation.title,
+            message: confirmation.message,
+            secondaryTitle: confirmation.cancelTitle,
+            primaryTitle: confirmation.confirmTitle,
+            primaryRole: confirmation.isDestructive ? .destructive : .primary,
+            onSecondary: onCancel,
+            onPrimary: onConfirm,
+            onClose: onCancel
+        )
+        .opacity(appeared ? 1 : 0)
+        .onAppear {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { appeared = true }
+        }
     }
 }
