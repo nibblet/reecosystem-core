@@ -113,7 +113,7 @@ Screens sit on the canvas with the **blueprint grid** (`.coreScreen()`, or `.cor
 for a `List` or `Form`): neutral for browsing, `.active` (orange) for capture and live work,
 `.review` (wider) for long reading. The grid draws in dark mode only.
 
-## Components (ForvexCore 0.2.0)
+## Components (ForvexCore 0.2.1)
 
 | Role | Component | Notes |
 |---|---|---|
@@ -167,5 +167,6 @@ Rules every app follows, whether or not a component exists for them yet.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2.1 | 2026-11-29 | `.coreConfirm` presents over the whole window on iOS (a clear full-screen cover, fading in), so it covers the tab and navigation bars and works from inside a `List` section. The confirm action runs after the dialog has closed. |
 | 0.2.0 | 2026-11-29 | Form fields (input with help text, select, segment control), list rows, key-value, collapsible section, dividers, skeletons and a loading/error/empty container, dialog and the confirmation modifier, a custom tab bar, and the data table. Moved from Train, with Dynamic Type, SF Symbols in place of Lucide, a hairline on list rows like cards, and `CorePressableStyle` in place of Train's lift. Form and confirmation patterns written down. |
 | 0.1.0 | 2026-11-29 | First package. Tokens with Train's dark look (darker canvas, see-through cards, danger `#F87171`), Dynamic Type scale and motion from Scan, flat cards, blueprint, brand, buttons, messages, empty and working states, Settings parts. |
